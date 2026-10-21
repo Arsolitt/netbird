@@ -57,6 +57,10 @@ import (
 	"github.com/netbirdio/netbird/shared/auth"
 )
 
+// SCIMTestConfig, when non-nil and enabled, makes the black-box harness
+// register the SCIM provisioning endpoints with this token config.
+var SCIMTestConfig *config.SCIMConfig
+
 // buildTestAPI builds the store and managers behind the test API. It returns the shared API
 // middleware, ending with the authentication, and a function that mounts the REST handlers on
 // an API router, so each layout can place them on its own routers.
@@ -170,7 +174,7 @@ func buildTestAPI(t testing_tools.TB, sqlFile string, peersUpdateManager network
 	register := func(apiRouter *mux.Router) http.Handler {
 		apiHandler, err := http2.NewAPIHandler(ctx, apiRouter, am, networksManager, resourcesManager, routersManager,
 			groupsManager, geoMock, permissionsManager, settingsManager, customZonesManager, zoneRecordsManager,
-			networkMapController, nil, serviceManager, nil, nil, nil, nil, nil, nil)
+			networkMapController, nil, serviceManager, nil, nil, nil, nil, nil, nil, SCIMTestConfig)
 		if err != nil {
 			t.Fatalf("Failed to create API handler: %v", err)
 		}
