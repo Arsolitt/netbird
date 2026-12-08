@@ -3,10 +3,15 @@
 # The upstream .goreleaser.yaml stays untouched for rebases; this config is the
 # fork's own release pipeline.
 #
-# Tag convention: vX.Y.Z for stable releases, vX.Y.Z-rc.N for prereleases
-# (`prerelease: auto` below classifies the -rc.N suffix automatically).
+# Tag convention: vX.Y.Z-extended for a stable upstream release and
+# vX.Y.Z-<upstream-prerelease>-extended (e.g. v0.86.0-rc.1-extended) for an
+# upstream prerelease. GoReleaser has no template for release.prerelease, so
+# the config keeps prerelease off and the release workflow marks the
+# upstream-prerelease tags with `gh release edit` after publishing. The
+# `latest` image tag and make_latest follow the same rule: only a bare
+# `-extended` suffix is a stable fork release.
 #
-# Release:      git tag -s vX.Y.Z[-rc.N] -m "..." && git push origin vX.Y.Z[-rc.N]
+# Release:      git tag -s vX.Y.Z[-rc.N]-extended -m "..." && git push origin vX.Y.Z[-rc.N]-extended
 # Local check:  goreleaser check --config .goreleaser.fork.yaml
 # Local dry run (builds everything, publishes nothing):
 #               goreleaser release --snapshot --clean --config .goreleaser.fork.yaml
@@ -108,7 +113,7 @@ dockers_v2:
       - ghcr.io/arsolitt/netbird-management
     tags:
       - "{{ .Version }}"
-      - "{{ if not .Prerelease }}latest{{ end }}"
+      - '{{ if eq .Prerelease "extended" }}latest{{ end }}'
     platforms:
       - linux/amd64
     extra_files:
@@ -132,7 +137,7 @@ dockers_v2:
       - ghcr.io/arsolitt/netbird-signal
     tags:
       - "{{ .Version }}"
-      - "{{ if not .Prerelease }}latest{{ end }}"
+      - '{{ if eq .Prerelease "extended" }}latest{{ end }}'
     platforms:
       - linux/amd64
     extra_files:
@@ -156,7 +161,7 @@ dockers_v2:
       - ghcr.io/arsolitt/netbird-relay
     tags:
       - "{{ .Version }}"
-      - "{{ if not .Prerelease }}latest{{ end }}"
+      - '{{ if eq .Prerelease "extended" }}latest{{ end }}'
     platforms:
       - linux/amd64
     extra_files:
@@ -180,7 +185,7 @@ dockers_v2:
       - ghcr.io/arsolitt/netbird-server
     tags:
       - "{{ .Version }}"
-      - "{{ if not .Prerelease }}latest{{ end }}"
+      - '{{ if eq .Prerelease "extended" }}latest{{ end }}'
     platforms:
       - linux/amd64
     extra_files:
@@ -198,8 +203,12 @@ dockers_v2:
     sbom: false
 
 release:
-  prerelease: auto
-  make_latest: "{{ not .Prerelease }}"
+  # A bare -extended suffix is a stable fork release; an upstream prerelease
+  # suffix before it (rc.1, beta.2, ...) is marked in the release workflow,
+  # because release.prerelease accepts only auto/true and cannot inspect the
+  # suffix.
+  prerelease: "false"
+  make_latest: '{{ eq .Prerelease "extended" }}'
   footer: |
     This is a fork of [netbirdio/netbird](https://github.com/netbirdio/netbird)
     maintained by Arsolitt. The corresponding source for every binary and image
