@@ -202,7 +202,14 @@ dockers_v2:
       org.opencontainers.image.licenses: AGPL-3.0-only
     sbom: false
 
+# Rebases leave the previous fork tag outside the new ancestry. Listing the
+# full history would truncate the release notes before the license links.
+changelog:
+  disable: true
+
 release:
+  header: |-
+    Based on [NetBird {{ trimsuffix .Tag "-extended" }}](https://github.com/netbirdio/netbird/releases/tag/{{ trimsuffix .Tag "-extended" }}).
   # A bare -extended suffix is a stable fork release; an upstream prerelease
   # suffix before it (rc.1, beta.2, ...) is marked in the release workflow,
   # because release.prerelease accepts only auto/true and cannot inspect the
