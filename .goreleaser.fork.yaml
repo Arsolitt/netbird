@@ -95,7 +95,7 @@ archives:
     name_template: "netbird-licenses_{{ .Version }}"
     files:
       - LICENSE
-      - LICENSES/**/*
+      - LICENSES/*
       - NOTICE
       - third_party_licenses/**/*
 
